@@ -1,6 +1,18 @@
-<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="48" height="48" rx="13" fill="#0f766e"/>
-<path d="M36 14.5C32.5 9.5 25 7.6 18 10.6 10.7 13.7 7 21.2 9.5 29.2c2 6.3 8.4 10.4 15 9.7" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>
-<path d="m24.5 38.9 5.4-.9a15.6 15.6 0 0 0 9.3-16.6" stroke="#59ead4" stroke-width="4.2" stroke-linecap="round"/>
-<path d="M24 17.6v13M17.5 24h13" stroke="white" stroke-width="4.3" stroke-linecap="round"/>
-<circle cx="36" cy="14.5" r="4" fill="#63efce"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="RadLoop 影迹">
+  <defs>
+    <linearGradient id="loop" x1="14%" y1="6%" x2="84%" y2="96%">
+      <stop stop-color="#8CFFD3"/>
+      <stop offset="1" stop-color="#0BDAC5"/>
+    </linearGradient>
+    <linearGradient id="return" x2="0" y2="1">
+      <stop stop-color="#078B89"/>
+      <stop offset=".64" stop-color="#10DACA"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#052F38"/>
+  <g fill="none" stroke-linecap="round" stroke-width="12">
+    <path d="M42 57 72 79" stroke="url(#return)"/>
+    <path d="M28 79V41C28 29 37 21 50 21S72 29 72 40C72 50 64 57 53 57H40C33 57 28 62 28 69" stroke="url(#loop)"/>
+  </g>
+  <circle cx="50" cy="39" r="6" fill="#FFCA47"/>
+</svg>
