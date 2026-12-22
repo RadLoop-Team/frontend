@@ -1,0 +1,21 @@
+name: Export pinned RadLoop source
+description: Stage this private action's source archive in the backend integration workspace.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CHECKOUT_REF: ${{ github.action_ref }}
+      run: |
+        set -euo pipefail
+        module=frontend
+        cd "$GITHUB_WORKSPACE"
+        expected=$(git rev-parse "HEAD:$module")
+        [[ $CHECKOUT_REF =~ ^[a-f0-9]{40}$ && $CHECKOUT_REF == "$expected" ]]
+        [[ ! -L $module && ! -e $module/.git ]]
+        mkdir -p "$module"
+        test -z "$(ls -A "$module")"
+        source_root=$(cd "$GITHUB_ACTION_PATH/../../.." && pwd -P)
+        test ! -e "$source_root/.git"
+        cp -a "$source_root/." "$module/"
+        echo "Using $module @ $expected"
