@@ -1,4 +1,4 @@
-# RadLoop 影迹 · 四端前端
+# <img src="public/logo.svg" width="40" height="40" align="absmiddle" alt=""> RadLoop 影迹 · 四端前端
 
 医生核实报告原句并确认计划，护士签收任务和核对材料，患者查看安排并上传复查报告，管理员管理授权和查看推理状态。本仓用 React 和 TypeScript 实现四端界面，维护 HTTP 契约、Mock 与浏览器测试。
 
