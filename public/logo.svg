@@ -1,6 +1,35 @@
-<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="48" height="48" rx="13" fill="#0f766e"/>
-<path d="M36 14.5C32.5 9.5 25 7.6 18 10.6 10.7 13.7 7 21.2 9.5 29.2c2 6.3 8.4 10.4 15 9.7" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>
-<path d="m24.5 38.9 5.4-.9a15.6 15.6 0 0 0 9.3-16.6" stroke="#59ead4" stroke-width="4.2" stroke-linecap="round"/>
-<path d="M24 17.6v13M17.5 24h13" stroke="white" stroke-width="4.3" stroke-linecap="round"/>
-<circle cx="36" cy="14.5" r="4" fill="#63efce"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="RadLoop 影迹">
+  <defs>
+    <path id="cat" d="M20 69C16 54 17 31 24 23Q28 17 52 38Q60 36 68 37Q87 16 93 22C99 28 100 48 98 56L105 67Q115 71 109 76Q113 86 107 85C98 98 83 102 66 104C42 106 29 101 21 94Q14 96 16 88Q9 85 18 78Z"/>
+    <clipPath id="mask"><use href="#cat"/></clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#075f5d"/>
+  <circle cx="64" cy="64" r="54" fill="#b6f5df"/>
+  <g stroke="#073f47" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+    <use href="#cat" fill="#fff6e6"/>
+    <g clip-path="url(#mask)" stroke="none">
+      <path fill="#ffae41" d="M8 14H54Q59 45 44 53Q34 75 8 75Z"/>
+      <path fill="#475e68" d="M58 32L99 12L106 63Q91 62 76 53Q67 52 58 32Z"/>
+      <path fill="#ffb494" d="M18 54L25 28Q33 31 38 43Q27 42 18 54M82 43Q86 31 92 28L98 56Q92 47 82 43"/>
+    </g>
+    <use href="#cat" fill="none"/>
+    <g transform="rotate(-12 64 70)" stroke="none">
+      <g fill="#0a3443">
+        <ellipse cx="45" cy="71" rx="6" ry="8"/>
+        <ellipse cx="83" cy="71" rx="6" ry="8"/>
+      </g>
+      <circle cx="44" cy="68" r="2" fill="white"/>
+      <circle cx="82" cy="68" r="2" fill="white"/>
+      <path fill="#f28b4f" d="M61 74Q64 72 67 74L64 77Z"/>
+      <path fill="none" stroke="#073f47" stroke-width="2.6" d="M56 79Q60 84 64 79Q68 84 72 79"/>
+      <g fill="#ffbda1">
+        <ellipse cx="38" cy="81" rx="5" ry="3"/>
+        <ellipse cx="90" cy="81" rx="5" ry="3"/>
+      </g>
+    </g>
+    <path fill="#77dfb9" d="M45 97Q56 96 65 103Q74 95 86 96L82 107L70 108Q78 112 74 121L66 113Q63 120 56 121Q53 115 58 108L46 108Z"/>
+    <circle cx="65" cy="107" r="4" fill="#77dfb9"/>
+    <path fill="#fff6e6" d="M31 107C27 102 32 96 38 96C49 94 56 106 49 113C45 117 34 113 31 107ZM77 111C71 102 81 93 89 95C96 96 99 105 93 109Q82 115 77 111Z"/>
+    <circle cx="110" cy="31" r="9" fill="#ffc42c"/>
+  </g>
+</svg>
