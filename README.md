@@ -19,7 +19,7 @@ npm run dev
 
 ## 与真实 API 联调
 
-按 [backend 快速开始](https://github.com/RadLoop-Team/backend#快速开始)递归克隆并构建其中的 `frontend/`。正式前端通过同源 `/api/v1` 访问后端，不直连模型。联调用的是 backend 固定的提交，独立开发目录里的修改不会自动生效。
+按 [backend 快速开始](https://github.com/RadLoop-Team/backend#快速开始)平级克隆三个仓库，在本仓运行 `npm ci && npm run build`。正式前端通过同源 `/api/v1` 访问后端，不直连模型。本地联调读取本仓的 dist，改动后重新构建。CI 使用 backend/integration.lock.json 固定的提交。
 
 ## 改动与验证
 
