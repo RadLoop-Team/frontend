@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Popover } from '@arco-design/web-react'
-import { mockEnabled } from '@/app/config'
 import { auditService, arrangementService } from '@/services'
 import { refresh, useData, useList } from '@/hooks/data'
 import { useMe } from '@/stores/session'
@@ -16,7 +15,6 @@ const active = (status: string) => ['QUEUED', 'RUNNING'].includes(status)
 const emptyExtraction = (job: Pick<JobSummary, 'diagnostics'>) =>
   job.diagnostics?.extraction === 'not_mentioned'
 function explanation(error: string) {
-  if (mockEnabled) return error
   const [stage, code] = error.split(' · ')
   if (code === 'STALE_INPUT') return '原件或对照已变化，旧结果未采用。'
   if (code === 'DISABLED') return '智能核查已关闭。'
@@ -68,12 +66,10 @@ export function JobProgress({ id }: { id: string }) {
                   {job.diagnostics?.canTransfer
                     ? '原配置已更改，请在任务记录中核实并切换配置。'
                     : '正在核查 ' + job.versionIds.length + ' 份文档，离开后可在任务记录中查看结果。'}
-                  {!mockEnabled && (
-                    <p>
-                      {job.diagnostics?.stage === 'RECONCILE' ? '台账核对' : '候选提取'} · 已发起{' '}
-                      {job.diagnostics?.attempts ?? 0} 次执行
-                    </p>
-                  )}
+                  <p>
+                    {job.diagnostics?.stage === 'RECONCILE' ? '台账核对' : '候选提取'} · 已发起{' '}
+                    {job.diagnostics?.attempts ?? 0} 次执行
+                  </p>
                 </div>
               ) : (
                 <>
@@ -110,7 +106,6 @@ export function isReportOutcome(value: string | null): value is Outcome {
 export function ReportFilters({ active }: { active?: Outcome }) {
   const me = useMe()
   if (
-    mockEnabled ||
     me.role !== 'DOCTOR' ||
     !me.permissions.includes('audit.read') ||
     !me.permissions.includes('report.read')
@@ -216,14 +211,14 @@ export function ReportJobs({ outcome }: { outcome: Outcome }) {
 export function JobQueue({ onJob, enabled = true }: { onJob?: (id: string) => void; enabled?: boolean }) {
   const me = useMe(),
     list = useList('jobs', auditService.listJobs, { pageSize: 5 }, false, (data) =>
-      data?.items.some((j) => active(j.status)) ? 2500 : mockEnabled ? false : 10000,
+      data?.items.some((j) => active(j.status)) ? 2500 : 10000,
     )
   return (
     <DataTable<JobSummary>
       title="推理任务队列"
       extra={<ReportFilters />}
       state={list}
-      width={mockEnabled ? 880 : 1010}
+      width={1010}
       filters={{
         search: false,
         statuses: options('QUEUED', 'RUNNING', 'SUCCEEDED', 'PARTIAL_FAILED', 'FAILED', 'CANCELLED'),
@@ -309,8 +304,7 @@ export function JobQueue({ onJob, enabled = true }: { onJob?: (id: string) => vo
               ) : (
                 '—'
               )}
-              {!mockEnabled &&
-                (!active(j.status) || j.diagnostics?.canTransfer) &&
+              {(!active(j.status) || j.diagnostics?.canTransfer) &&
                 me.role === 'DOCTOR' &&
                 me.permissions.includes('audit.create') && (
                   <Command
@@ -330,7 +324,7 @@ export function JobQueue({ onJob, enabled = true }: { onJob?: (id: string) => vo
                 )}
             </div>
           ),
-          mockEnabled ? 100 : 230,
+          230,
         ),
       ]}
     />

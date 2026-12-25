@@ -4,8 +4,6 @@ import AuthLayout from '@/layouts/AuthLayout'
 import { authService, patientBindingService } from '@/services'
 import { useMe, useSession } from '@/stores/session'
 import { client, useAction } from '@/hooks/data'
-import { mockEnabled } from '@/app/config'
-import { DemoHint } from './Login'
 export function useLogout() {
   const navigate = useNavigate()
   async function logout() {
@@ -31,7 +29,6 @@ export function Bind() {
     <AuthLayout>
       <h2>绑定患者档案</h2>
       <p className="hint">请核对姓名，填写医院签发的档案编号和绑定码。</p>
-      {mockEnabled && <DemoHint />}
       <Form
         layout="vertical"
         initialValues={{ name: me.name, number: '', code: '' }}

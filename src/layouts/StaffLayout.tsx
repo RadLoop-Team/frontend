@@ -28,7 +28,6 @@ import { useAction, useData, client } from '@/hooks/data'
 import { authService, notificationService } from '@/services'
 import { useMe, useSession } from '@/stores/session'
 import { basePath, menuFor, toPath } from '@/router/navigation'
-import { mockEnabled } from '@/app/config'
 import { PasswordForm, useLogout } from '@/pages/auth/Account'
 
 export function useUnread() {
@@ -154,7 +153,7 @@ export default function StaffLayout() {
       {(!fold || mobile) && (
         <div className="side-bottom">
           <IconSafe />
-          {mockEnabled ? '演示环境 · 模拟数据' : '医疗影像随访管理'}
+          医疗影像随访管理
         </div>
       )}
     </>

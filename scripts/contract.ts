@@ -96,7 +96,6 @@ export function contract() {
       'x-additional-any-of-by-role': permissionsByRole[operationId as Operation],
       description: conditions[operationId as Operation],
       'x-http-only': !(operationId in shared) || undefined,
-      'x-mock-only': ['demo', 'samples', 'reset'].includes(operationId) || undefined,
       parameters,
       requestBody,
       responses: {

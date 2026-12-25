@@ -252,11 +252,6 @@ export const patient = patientRef.extend({
   coverage: z.boolean(),
 })
 export const binding = z.strictObject({ ...entity, userId: id, patientId: id })
-export const demoInfo = z.strictObject({
-  accounts: z.array(z.strictObject({ label: name, account: name, password: name, role })),
-  binding: z.strictObject({ name, number: name, code: name }),
-  newPhone: phone,
-})
 export const loginResponse = z.strictObject({ token: name, expiresAt: z.iso.datetime({ offset: true }) })
 export const employeeInput = z.strictObject({
   name,

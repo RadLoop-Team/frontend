@@ -1,9 +1,6 @@
 import { create } from 'zustand'
 import type { Me } from '@/contracts/access'
-import { mockEnabled } from '@/app/config'
-const key = mockEnabled
-  ? 'radloop.demo.session'
-  : 'radloop.session.' + (import.meta.env.VITE_API_BASE_URL || 'same-origin')
+const key = 'radloop.session.' + (import.meta.env.VITE_API_BASE_URL || 'same-origin')
 const storage = typeof sessionStorage === 'undefined' ? undefined : sessionStorage
 interface State {
   token: string | null

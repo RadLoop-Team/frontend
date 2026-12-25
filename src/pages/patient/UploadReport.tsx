@@ -15,7 +15,6 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAction, useData } from '@/hooks/data'
 import { followupPlanService, reportService } from '@/services'
-import { mockEnabled } from '@/app/config'
 import { useFiles } from '@/components/business/useFiles'
 import { Async } from '@/pages/exception/Exception'
 import { Blank, Info, More, PageTitle } from '@/components/common/Views'
@@ -24,7 +23,6 @@ import type { RoundDetail } from '@/contracts/clinical'
 import type { HttpInput } from '@/contracts/phase2'
 import { useRoundChoice } from './useRoundChoice'
 import { receiptNotice, roundPath } from './arrangement'
-import { fmt } from '@/utils/period'
 
 export function UploadReport() {
   const [search] = useSearchParams()
@@ -95,12 +93,6 @@ function UploadForm({ round: r, label }: { round: RoundDetail; label: string }) 
     action = useAction(),
     upload = useFiles(action.busy),
     me = useMe()
-  const sample = useData(
-    'samples',
-    () => reportService.getSamples(),
-    null,
-    mockEnabled && me.role === 'PATIENT',
-  )
   const parents = currentMaterials(r.reports)
   const request = r.requests.find((q) => q.status === 'OPEN')
   const received = receiptNotice(r)
@@ -170,35 +162,6 @@ function UploadForm({ round: r, label }: { round: RoundDetail; label: string }) 
             </>
           }
         />
-      )}
-      {sample.data && (
-        <div className="note-box mb">
-          <div className="between wrap">
-            <span className="small muted">仅供本地演示</span>
-            {sample.data
-              .filter((s) => s.kind === (sourceId ? 'SUPPLEMENT' : 'RECHECK'))
-              .map((s) => (
-                <Button
-                  key={s.kind}
-                  size="small"
-                  type="outline"
-                  disabled={upload.busy}
-                  onClick={() => {
-                    form.setFieldsValue({
-                      hospital: s.hospital,
-                      examDate: s.date,
-                      signedAt: fmt(s.signedAt, 'YYYY-MM-DD HH:mm:ss'),
-                      content: s.content,
-                    })
-                    if (!upload.files.some((f) => f.name === s.code + '.txt'))
-                      upload.add(new File([s.content], s.code + '.txt', { type: 'text/plain' }))
-                  }}
-                >
-                  填入 {s.code} 样本
-                </Button>
-              ))}
-          </div>
-        </div>
       )}
       {parents.length > 0 && !requested && (
         <div className="mb">

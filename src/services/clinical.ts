@@ -35,7 +35,6 @@ export const reportService = {
   linkEvidence: at('linkEvidence'),
   verify: at('verify'),
   requestSupplement: at('returnReport'),
-  getSamples: call('samples'),
 }
 export const followupTargetService = {
   list: targets,

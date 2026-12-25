@@ -1,12 +1,12 @@
 # <img src="public/logo.svg" width="40" height="40" align="absmiddle" alt=""> RadLoop 影迹 · 四端前端
 
-医生核实报告原句并确认计划，护士签收任务和核对材料，患者查看安排并上传复查报告，管理员管理授权和查看推理状态。本仓用 React 和 TypeScript 实现四端界面，维护 HTTP 契约、Mock 与浏览器测试。
+医生核实报告原句并确认计划，护士签收任务和核对材料，患者查看安排并上传复查报告，管理员管理授权和查看推理状态。本仓用 React 和 TypeScript 实现四端界面，维护 HTTP 契约与浏览器测试。
 
 **[三仓协作与版本更新](https://github.com/RadLoop-Team/backend/blob/main/docs/team/README.md)** · [后端与联调](https://github.com/RadLoop-Team/backend#快速开始) · [AI 推理](https://github.com/RadLoop-Team/inference) · [OpenAPI](contracts/openapi.yaml)
 
 ## 本地开发
 
-本仓公开，可直接克隆。准备 Node.js 24 和 npm，在新目录执行。
+本仓公开，可直接克隆。准备 Node.js 24 和 npm，并先按 [backend 快速开始](https://github.com/RadLoop-Team/backend#快速开始)启动隔离后端，默认端口 `18182`。开发服务器把 `/api` 代理到 `RADLOOP_DEV_API`，默认 `http://127.0.0.1:18182`。后端若改用其他端口，先设置该变量再运行 `npm run dev`。
 
 ```bash
 git clone https://github.com/RadLoop-Team/frontend.git
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-打开[本机预览](http://127.0.0.1:15174/)，选择「演示体验」。Mock 使用浏览器内的模拟数据，无需数据库或模型。只用虚构资料。
+打开[本机入口](http://127.0.0.1:15174/)，用隔离后端的虚构账号登录。只用虚构资料。只用本仓、未启动后端时，登录会提示服务不可用。
 
 ## 与真实 API 联调
 

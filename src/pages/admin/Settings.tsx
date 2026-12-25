@@ -1,11 +1,10 @@
-import { Alert, Button, Card, Form, Input, InputNumber, Switch } from '@arco-design/web-react'
+import { Button, Card, Form, Input, InputNumber, Switch } from '@arco-design/web-react'
 import { systemService } from '@/services'
 import { useAction, useData } from '@/hooks/data'
 import { PageTitle } from '@/components/common/Views'
 import { Async } from '@/pages/exception/Exception'
 import type { Settings } from '@/contracts/operations'
 import type { Input as Request } from '@/contracts/api'
-import { mockEnabled } from '@/app/config'
 function SettingsForm({ s }: { s: Settings }) {
   const action = useAction()
   const [form] = Form.useForm<Request<'updateSettings'>>()
@@ -60,9 +59,7 @@ function SettingsForm({ s }: { s: Settings }) {
             label="单文件上限（MB）"
             field="maxFileMB"
             rules={required}
-            extra={
-              mockEnabled ? '支持 PDF、JPG、PNG 和 TXT，最高 20 MB。' : '仅接受 UTF-8 TXT，最高 20 MB。'
-            }
+            extra="仅接受 UTF-8 TXT，最高 20 MB。"
           >
             <InputNumber min={1} max={20} precision={0} />
           </Form.Item>
@@ -77,7 +74,7 @@ function SettingsForm({ s }: { s: Settings }) {
             <Switch />
           </Form.Item>
           <Form.Item label="模型标识" field="model" rules={required}>
-            <Input disabled={!mockEnabled} maxLength={80} />
+            <Input disabled maxLength={80} />
           </Form.Item>
         </Card>
       </div>
@@ -95,9 +92,6 @@ export function SettingsPage() {
   return (
     <div className="stack">
       <PageTitle title="系统设置" />
-      {mockEnabled && (
-        <Alert content="当前设置作用于此浏览器的模拟服务。请勿输入真实系统密钥或医疗数据。" />
-      )}
       <Async query={query}>{(s) => <SettingsForm key={s.version} s={s} />}</Async>
     </div>
   )

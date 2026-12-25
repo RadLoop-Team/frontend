@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import { arrangementService } from '@/services'
 import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Form, Input, Select } from '@arco-design/web-react'
@@ -73,9 +72,8 @@ function Editor({
   const me = useMe()
   const [basis] = useState({ caseVersion: sheet?.currentVersionId, issueVersion: finding?.version })
   const changed =
-    !mockEnabled &&
-    ((!!sheet && (sheet.status !== 'PUBLISHED' || basis.caseVersion !== sheet.currentVersionId)) ||
-      (!!finding && (finding.status !== 'PENDING_REVIEW' || basis.issueVersion !== finding.version)))
+    (!!sheet && (sheet.status !== 'PUBLISHED' || basis.caseVersion !== sheet.currentVersionId)) ||
+    (!!finding && (finding.status !== 'PENDING_REVIEW' || basis.issueVersion !== finding.version))
   const people = usePatientOptions(pid, !source)
   const targets = useData('targets', () => followupTargetService.forPatient(pid), pid, !!pid)
   const docs = useData(
@@ -94,7 +92,7 @@ function Editor({
   const proposal = finding?.planSuggestion
   const suggestion = proposal?.sourceVersionId === selected ? proposal : undefined
   const targetId = finding?.targetId ?? v?.targetId ?? origin?.target?.id ?? null
-  const locked = !mockEnabled && !!targetId
+  const locked = !!targetId
   const targetLabel =
     v?.targetLabel ??
     suggestion?.targetLabel ??
@@ -115,7 +113,7 @@ function Editor({
     requirements: v?.requirements ?? '',
     sourceVersionId: origin?.current.id,
   }
-  const canPublish = !mockEnabled && finding && me.permissions.includes('followup.register')
+  const canPublish = finding && me.permissions.includes('followup.register')
   function chooseVersion(id: string) {
     if (!finding || id === selected) return
     // Unsubmitted edits belong to their exact version, including the private note.
@@ -146,7 +144,7 @@ function Editor({
       targetLabel: b.targetLabel || targets.data?.items.find((t) => t.id === b.targetId)?.label || '',
       exam: b.exam,
       caseId: sheet?.id ?? null,
-      caseVersionId: mockEnabled ? undefined : basis.caseVersion,
+      caseVersionId: basis.caseVersion,
       period: b.period,
       requirements: b.requirements,
       sourceVersionId: source?.current.id ?? b.sourceVersionId ?? null,
@@ -189,7 +187,7 @@ function Editor({
       {changed && (
         <Alert type="warning" content="计划依据已更新，请保留编辑内容，返回原件或待办重新核实。" />
       )}
-      {!mockEnabled && sheet && (
+      {sheet && (
         <Card title={'病例单依据 · ' + sheet.number + ' · V' + sheet.current.version}>
           <p className="pre">{sheet.current.content}</p>
           <p className="pre mt">{sheet.current.opinion}</p>
@@ -344,7 +342,7 @@ function Editor({
           <Form.Item field="requirements" label="复查要求（发布后患者可见）" rules={required}>
             <Input.TextArea autoSize={{ minRows: 4 }} placeholder="请填写正式复查要求" />
           </Form.Item>
-          {!mockEnabled && (finding || source) && (
+          {(finding || source) && (
             <Form.Item
               label="核实或修订依据（仅院内记录）"
               extra={source ? '仅在确认计划时记录。草稿不保存这段说明。' : undefined}
@@ -385,7 +383,7 @@ function Editor({
           <p className="small muted mb">仅确认计划将建立院内轮次，任务登记和向患者发布需分步办理。</p>
           <div className="actions">
             <Button onClick={() => navigate(-1)}>取消</Button>
-            {!mockEnabled && !finding && (
+            {!finding && (
               <Button disabled={changed || action.busy} onClick={() => validateAndSave('draft')}>
                 {note.trim() ? '仅保存计划草稿（不含核实说明）' : '保存计划草稿'}
               </Button>

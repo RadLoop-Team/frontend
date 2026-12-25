@@ -16,7 +16,7 @@ it('界面和服务禁止访问模拟数据、仓储和直接请求依赖，包�
     ])
       expect(forbiddenImport(source, path), source + ' ' + path).not.toBeNull()
   }
-  expect(forbiddenImport('src/main.tsx', './mocks/browser')).toBeNull()
+  expect(forbiddenImport('src/main.tsx', './mocks/browser')).not.toBeNull()
   expect(forbiddenImport('src/pages/admin/Users.tsx', '../../api/http')).not.toBeNull()
   expect(forbiddenImport('src/pages/admin/Users.tsx', '@/services')).toBeNull()
 })

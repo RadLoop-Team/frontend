@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import { PublicationActions, ExamAction, ExternalReceipt } from '@/components/business/Arrangements'
 import { SuggestNext, ComparisonChoice } from '@/components/business/TargetVerification'
 import { Alert, Card, Tag, Timeline, Typography } from '@arco-design/web-react'
@@ -39,10 +38,7 @@ export function RoundPage() {
     me = useMe(),
     doctor = me.role === 'DOCTOR'
   const withChoices =
-    !mockEnabled &&
-    doctor &&
-    me.permissions.includes('followup.plan') &&
-    me.permissions.includes('appointment.read')
+    doctor && me.permissions.includes('followup.plan') && me.permissions.includes('appointment.read')
   const query = useData(
     'round',
     () => followupPlanService.getById(id, withChoices ? { includeBookingChoices: '1' } : undefined),
@@ -71,13 +67,13 @@ export function RoundPage() {
               )}
             </PageTitle>
             {!doctor && <NurseToolbar r={r} />}
-            {!mockEnabled && doctor && <PublicationActions r={r} />}
-            {!mockEnabled && !doctor && (
+            {doctor && <PublicationActions r={r} />}
+            {!doctor && (
               <div className="actions">
                 <ExamAction r={r} />
               </div>
             )}
-            {!mockEnabled && doctor && me.permissions.includes('report.medicalReview') && (
+            {doctor && me.permissions.includes('report.medicalReview') && (
               <div className="actions">
                 <SuggestNext r={r} />
                 {me.permissions.includes('audit.create') && <ComparisonChoice r={r} />}

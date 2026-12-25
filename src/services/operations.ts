@@ -32,6 +32,5 @@ export const systemService = {
   listBatches: call('imports'),
   import: call('import'),
   retry: at('retryImport'),
-  reset: call('reset'),
 }
 export const auditLogService = { list: call('logs') }

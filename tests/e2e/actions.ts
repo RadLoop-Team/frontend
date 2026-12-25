@@ -15,13 +15,6 @@ export async function confirm(page: Page, content?: string) {
   await dialog.locator('.arco-btn-primary').last().click()
   await expect(dialog).toBeHidden()
 }
-export async function login(page: Page, num: number) {
-  await page.goto('/')
-  await click(page, '演示体验')
-  await page.locator('.demo-accounts button').nth(num).click()
-  await page.waitForURL(/\/(doctor|patient|nurse|admin)$/)
-  await expect(page.locator('main h1').first()).toBeVisible()
-}
 export async function logout(page: Page) {
   if (await page.locator('.bottom-nav').count()) await click(page.locator('.bottom-nav'), '我的')
   else await page.getByLabel('账号菜单').click()

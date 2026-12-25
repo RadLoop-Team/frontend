@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import { archiveService } from '@/services'
 import { useSession } from '@/stores/session'
 import { client } from '@/hooks/data'
@@ -216,20 +215,18 @@ export function Profile() {
       {patient ? (
         <>
           <Card>
-            {!mockEnabled && (
-              <Command
-                label="解除档案绑定"
-                status="danger"
-                fields={[{ key: 'reason', label: '解除原因' }]}
-                submit={(v) => archiveService.unbind({ expectedVersion: me.version, reason: v.reason })}
-                done={() => {
-                  useSession.getState().clear()
-                  client.clear()
-                }}
-              >
-                解除后需重新核验并登录。
-              </Command>
-            )}
+            <Command
+              label="解除档案绑定"
+              status="danger"
+              fields={[{ key: 'reason', label: '解除原因' }]}
+              submit={(v) => archiveService.unbind({ expectedVersion: me.version, reason: v.reason })}
+              done={() => {
+                useSession.getState().clear()
+                client.clear()
+              }}
+            >
+              解除后需重新核验并登录。
+            </Command>
             <div className="profile-links">
               {['个人资料', '档案绑定', '医护人员', '历史随访', '账号安全', '隐私说明', '帮助与反馈']
                 .filter((item) => item !== '历史随访' || me.permissions.includes('followup.read'))

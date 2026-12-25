@@ -15,13 +15,12 @@ import { PageTitle, Info, More, Status, Blank, col } from '@/components/common/V
 import { Chart } from '@/components/charts/Charts'
 import type { Dashboard, Monitor, Series, AuditLog } from '@/contracts/operations'
 import { fmt } from '@/utils/period'
-import { mockEnabled } from '@/app/config'
 import { label } from '@/utils/labels'
 
-const simulation = mockEnabled ? '模拟环境 · 资源与性能为演示数据' : '运行概况'
+const simulation = '运行概况'
 function Services({ m }: { m: Monitor }) {
   return (
-    <Card title="系统服务状态" extra={mockEnabled ? <Tag color="arcoblue">模拟状态</Tag> : null}>
+    <Card title="系统服务状态">
       {m.services.map((s) => (
         <div className="service-row" key={s.name}>
           <div className="row">
@@ -61,7 +60,7 @@ function Resources({ items }: { items: Series[] }) {
 }
 function Runtime({ m }: { m: Monitor }) {
   return (
-    <Card title="运行概况" extra={mockEnabled ? '本地模拟' : null}>
+    <Card title="运行概况">
       <Resources items={m.resources} />
       <div className="between note-box mt">
         <div>
@@ -143,7 +142,7 @@ export function AdminHome() {
           {me.permissions.includes('admin.supervise') && <DepartmentsTable d={d} />}
           <div className="section-grid">
             {monitor.data && (
-              <Card title="AI 推理趋势" extra={mockEnabled ? '文档 / min' : '近 15 分钟 · 校验保存 / 分钟'}>
+              <Card title="AI 推理趋势" extra="近 15 分钟 · 校验保存 / 分钟">
                 {monitor.data.throughput.length ? (
                   <Chart data={monitor.data.throughput} height={310} />
                 ) : (
@@ -219,7 +218,7 @@ function InferenceActivity({ m }: { m: Monitor }) {
   )
 }
 function InferenceStatus({ m }: { m: Monitor }) {
-  const name = mockEnabled ? 'SGLang' : '推理服务'
+  const name = '推理服务'
   const service = m.services.find((s) => s.name === name)
   return (
     <Status value={service?.status}>
@@ -238,14 +237,11 @@ export function Inference() {
           </PageTitle>
           <Metrics items={m.metrics} ai />
           <div className="section-grid">
-            <Card title="模型信息" extra={mockEnabled ? <Tag>模拟</Tag> : null}>
+            <Card title="模型信息">
               <Info
                 items={[
                   ['模型名称', m.model],
-                  [
-                    '推理引擎',
-                    mockEnabled ? 'SGLang' : m.services.find((s) => s.name === '推理服务')?.description,
-                  ],
+                  ['推理引擎', m.services.find((s) => s.name === '推理服务')?.description],
                   ['计算资源', m.device],
                   ['任务模式', '后台队列 · 异步核查'],
                   [
@@ -291,14 +287,14 @@ export function Inference() {
             )}
           </div>
           <div className="section-grid">
-            <Card title="吞吐趋势" extra={mockEnabled ? '文档 / min' : '近 15 分钟 · 校验保存 / 分钟'}>
+            <Card title="吞吐趋势" extra="近 15 分钟 · 校验保存 / 分钟">
               {m.throughput.length ? (
                 <Chart data={m.throughput} />
               ) : (
                 <Blank text="当前配置暂无近期推理记录" />
               )}
             </Card>
-            <Card title={mockEnabled ? 'P95 延迟趋势' : '最近执行耗时'} extra="ms">
+            <Card title="最近执行耗时" extra="ms">
               {m.latency.length ? (
                 <Chart data={m.latency} color="#4f7cde" unit=" ms" />
               ) : (
@@ -310,16 +306,9 @@ export function Inference() {
           <JobQueue
             enabled={
               m.configuration?.enabled ??
-              m.services.some(
-                (s) => s.name === (mockEnabled ? 'SGLang' : '推理服务') && s.status === 'ONLINE',
-              )
+              m.services.some((s) => s.name === '推理服务' && s.status === 'ONLINE')
             }
           />
-          {mockEnabled && (
-            <Card title="模拟性能对比" extra="文档 / min">
-              <Chart data={m.compare} type="bar" />
-            </Card>
-          )}
         </div>
       )}
     </Async>

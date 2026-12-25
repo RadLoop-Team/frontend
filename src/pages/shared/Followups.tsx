@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import { AssignmentInbox } from '@/components/business/Arrangements'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Tabs, Tag } from '@arco-design/web-react'
@@ -104,7 +103,7 @@ export function Rounds({ patientId }: { patientId?: string }) {
   )
 }
 const tabs = [
-  { value: 'ALL', label: mockEnabled ? '全部任务' : '全部在办' },
+  { value: 'ALL', label: '全部在办' },
   { value: 'PENDING_ACCEPTANCE', label: '待签收' },
   { value: 'IN_PROGRESS', label: '执行中' },
   { value: 'UNCONTACTED', label: '待联系' },
@@ -127,12 +126,11 @@ export function Tasks() {
       <PageTitle title="随访任务">
         <DutyQueue />
       </PageTitle>
-      {!mockEnabled && <AssignmentInbox />}
+      <AssignmentInbox />
       <DataTable<TaskView>
         state={state}
-        title={mockEnabled ? undefined : '我负责的任务'}
+        title="我负责的任务"
         extra={
-          !mockEnabled &&
           state.result.data && (
             <span className="small muted">
               {filtered ? '筛选结果' : '已接手且在办'} · {state.result.data.total} 项
@@ -140,13 +138,11 @@ export function Tasks() {
           )
         }
         emptyText={
-          mockEnabled
-            ? undefined
-            : filtered
-              ? '我负责的在办任务中没有符合条件的记录，请调整筛选条件。'
-              : '暂未接手在办任务。签收后任务会显示在这里，完成或移交后移出。'
+          filtered
+            ? '我负责的在办任务中没有符合条件的记录，请调整筛选条件。'
+            : '暂未接手在办任务。签收后任务会显示在这里，完成或移交后移出。'
         }
-        width={mockEnabled ? 955 : 818}
+        width={818}
         filters={{ placeholder: '患者、目标或检查项目' }}
         columns={[
           col(
@@ -182,13 +178,12 @@ export function Tasks() {
                 <Status value={r.status} />
                 {r.needsSupplement && <Tag color="orange">待补材料</Tag>}
                 {r.pendingHandover && <Tag>交接中</Tag>}
-                {!mockEnabled && r.status === 'IN_PROGRESS' && !r.contacted && <Tag>待联系</Tag>}
+                {r.status === 'IN_PROGRESS' && !r.contacted && <Tag>待联系</Tag>}
               </div>
             ),
             161,
           ),
           col('预约日期', (r) => (canBook ? (r.appointment?.date ?? '未关联预约') : '—'), 126),
-          ...(mockEnabled ? [col<TaskView>('责任人', (r) => r.ownerName ?? '科室值守', 105)] : []),
           col(
             '操作',
             (r) => (
@@ -197,7 +192,7 @@ export function Tasks() {
                 <Accept task={r} compact />
               </div>
             ),
-            mockEnabled ? 144 : 78,
+            78,
           ),
         ]}
       >
@@ -211,7 +206,7 @@ export function Tasks() {
           }
         >
           {tabs
-            .filter((t) => mockEnabled || !['PENDING_ACCEPTANCE', 'COMPLETED'].includes(t.value))
+            .filter((t) => !['PENDING_ACCEPTANCE', 'COMPLETED'].includes(t.value))
             .map((t) => (
               <Tabs.TabPane key={t.value} title={t.label} />
             ))}

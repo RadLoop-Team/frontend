@@ -12,7 +12,7 @@ function walk(dir: string) {
   for (const file of readdirSync(dir, { withFileTypes: true })) {
     const path = posix.join(dir, file.name)
     if (file.isDirectory()) {
-      if (path !== 'src/mocks') walk(path)
+      walk(path)
       continue
     }
     if (!/\.tsx?$/.test(path)) continue

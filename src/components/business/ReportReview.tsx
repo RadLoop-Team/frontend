@@ -1,6 +1,5 @@
 import { Card, Tag } from '@arco-design/web-react'
 import { Link } from 'react-router-dom'
-import { mockEnabled } from '@/app/config'
 import type { ReportDetail } from '@/contracts/audit'
 import { useMe } from '@/stores/session'
 import { label, reportProgress } from '@/utils/labels'
@@ -21,9 +20,7 @@ export function ReportReview({ report: d }: { report: ReportDetail }) {
       )}
       {review.facts.length > 0 && (
         <>
-          <b>
-            {mockEnabled ? '演示' : 'AI'} 候选 · {review.facts.length} 项
-          </b>
+          <b>AI 候选 · {review.facts.length} 项</b>
           {review.facts.map((fact, i) => (
             <article className="candidate-row" key={i}>
               <b>{[fact.target, fact.exam].filter(Boolean).join(' · ') || fact.value}</b>

@@ -303,91 +303,6 @@ paths:
           $ref: "#/components/responses/Error500"
         "503":
           $ref: "#/components/responses/Error503"
-  /auth/demo:
-    get:
-      operationId: demo
-      summary: 演示凭据（仅模拟模式）
-      tags:
-        - auth
-      security: []
-      x-permission: public
-      x-mock-only: true
-      parameters: []
-      responses:
-        "200":
-          description: 成功
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - data
-                  - requestId
-                properties:
-                  data:
-                    $ref: "#/components/schemas/DemoInfo"
-                  requestId:
-                    type: string
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "409":
-          $ref: "#/components/responses/Error409"
-        "422":
-          $ref: "#/components/responses/Error422"
-        "429":
-          $ref: "#/components/responses/Error429"
-        "500":
-          $ref: "#/components/responses/Error500"
-        "503":
-          $ref: "#/components/responses/Error503"
-  /demo/samples:
-    get:
-      operationId: samples
-      summary: 演示复查样本
-      tags:
-        - demo
-      security:
-        - BearerAuth: []
-      x-permission: patient.self
-      x-roles:
-        - PATIENT
-      x-mock-only: true
-      parameters: []
-      responses:
-        "200":
-          description: 成功
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - data
-                  - requestId
-                properties:
-                  data:
-                    $ref: "#/components/schemas/SamplesData"
-                  requestId:
-                    type: string
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "409":
-          $ref: "#/components/responses/Error409"
-        "422":
-          $ref: "#/components/responses/Error422"
-        "429":
-          $ref: "#/components/responses/Error429"
-        "500":
-          $ref: "#/components/responses/Error500"
-        "503":
-          $ref: "#/components/responses/Error503"
   /auth/me:
     get:
       operationId: me
@@ -1975,64 +1890,6 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Ref"
-                  requestId:
-                    type: string
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "409":
-          $ref: "#/components/responses/Error409"
-        "422":
-          $ref: "#/components/responses/Error422"
-        "429":
-          $ref: "#/components/responses/Error429"
-        "500":
-          $ref: "#/components/responses/Error500"
-        "503":
-          $ref: "#/components/responses/Error503"
-  /system/reset-demo:
-    post:
-      operationId: reset
-      summary: 重置本地演示数据
-      tags:
-        - system
-      security:
-        - BearerAuth: []
-      x-permission: admin.import
-      x-roles:
-        - ADMIN
-      x-mock-only: true
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            minLength: 8
-            maxLength: 128
-          description: 同一操作重试保持不变。业务命令重放先重新授权，同键不同载荷拒绝。会话与一次性凭据按当前认证状态重新验证。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ResetRequest"
-      responses:
-        "200":
-          description: 成功
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - data
-                  - requestId
-                properties:
-                  data:
-                    $ref: "#/components/schemas/Result"
                   requestId:
                     type: string
         "401":
@@ -9989,49 +9846,6 @@ components:
         - userId
         - patientId
       additionalProperties: false
-    DemoInfo:
-      type: object
-      properties:
-        accounts:
-          type: array
-          items:
-            type: object
-            properties:
-              label:
-                $ref: "#/components/schemas/Name"
-              account:
-                $ref: "#/components/schemas/Name"
-              password:
-                $ref: "#/components/schemas/Name"
-              role:
-                $ref: "#/components/schemas/Role"
-            required:
-              - label
-              - account
-              - password
-              - role
-            additionalProperties: false
-        binding:
-          type: object
-          properties:
-            name:
-              $ref: "#/components/schemas/Name"
-            number:
-              $ref: "#/components/schemas/Name"
-            code:
-              $ref: "#/components/schemas/Name"
-          required:
-            - name
-            - number
-            - code
-          additionalProperties: false
-        newPhone:
-          $ref: "#/components/schemas/Phone"
-      required:
-        - accounts
-        - binding
-        - newPhone
-      additionalProperties: false
     Department:
       type: object
       properties:
@@ -14618,34 +14432,6 @@ components:
         - code
         - name
       additionalProperties: false
-    SamplesData:
-      type: array
-      items:
-        type: object
-        properties:
-          kind:
-            type: string
-            enum:
-              - RECHECK
-              - SUPPLEMENT
-          code:
-            $ref: "#/components/schemas/Name"
-          date:
-            $ref: "#/components/schemas/Date"
-          signedAt:
-            $ref: "#/components/schemas/Time"
-          hospital:
-            $ref: "#/components/schemas/Name"
-          content:
-            $ref: "#/components/schemas/Text"
-        required:
-          - kind
-          - code
-          - date
-          - signedAt
-          - hospital
-          - content
-        additionalProperties: false
     LogoutRequest:
       type: object
       properties: {}
@@ -15025,15 +14811,6 @@ components:
         - total
         - page
         - pageSize
-      additionalProperties: false
-    ResetRequest:
-      type: object
-      properties:
-        confirm:
-          type: string
-          const: RESET
-      required:
-        - confirm
       additionalProperties: false
     PatientsData:
       type: object

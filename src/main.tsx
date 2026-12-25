@@ -9,8 +9,6 @@ import '@arco-design/web-react/dist/css/arco.css'
 import './styles/theme.css'
 import './styles/staff.css'
 import './styles/business.css'
-import { baseURL } from './api/http'
-import { mockEnabled } from './app/config'
 import { client } from './hooks/data'
 import App from './App'
 import { Boundary, Loading } from './pages/exception/Exception'
@@ -19,11 +17,8 @@ dayjs.locale('zh-cn')
 const root = createRoot(document.getElementById('root')!)
 async function start() {
   root.render(<Loading />)
-  if (mockEnabled) {
-    const { startMock } = await import('./mocks/browser')
-    await startMock(baseURL)
-  } else if ('serviceWorker' in navigator) {
-    // Clean up this project's own development worker if this origin has changed modes.
+  if ('serviceWorker' in navigator) {
+    // Drop leftover phase-1 mock workers if this origin previously ran the demo.
     const previous = await navigator.serviceWorker.getRegistration('/').catch(() => undefined)
     const worker = previous?.active ?? previous?.waiting ?? previous?.installing
     if (worker && new URL(worker.scriptURL).pathname === '/mockServiceWorker.js')

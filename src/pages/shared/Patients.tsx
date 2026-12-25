@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import {
   NewPatient,
   BindingTicket,
@@ -40,12 +39,12 @@ export function Patients() {
   return (
     <div className="stack">
       <PageTitle title="患者管理" sub={me.departmentName}>
-        {!mockEnabled && me.permissions.includes('report.medicalReview') && (
+        {me.permissions.includes('report.medicalReview') && (
           <Button onClick={() => navigate('/doctor/imports')}>数据导入</Button>
         )}
-        {!mockEnabled && me.permissions.includes('caseSheet.create') && <NewPatient />}
+        {me.permissions.includes('caseSheet.create') && <NewPatient />}
       </PageTitle>
-      {!mockEnabled && me.role === 'DOCTOR' && <Coordination />}
+      {me.role === 'DOCTOR' && <Coordination />}
       <DataTable<Patient>
         state={list}
         filters={{
@@ -145,7 +144,7 @@ export function PatientDetail() {
               destroyOnHide
             >
               <Tabs.TabPane key="info" title="基本信息">
-                {!mockEnabled && has('caseSheet.create') && (
+                {has('caseSheet.create') && (
                   <div className="actions mb">
                     <BindingTicket patient={p} />
                   </div>
@@ -168,7 +167,7 @@ export function PatientDetail() {
                 {has('patient.read') && (me.role === 'DOCTOR' || has('followup.read')) && (
                   <Responsibilities patient={p} />
                 )}
-                {!mockEnabled && me.role === 'DOCTOR' && <RecordActions patient={p} />}
+                {me.role === 'DOCTOR' && <RecordActions patient={p} />}
               </Tabs.TabPane>
               {has('caseSheet.read') && (
                 <Tabs.TabPane key="cases" title="病例单">

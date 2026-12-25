@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { Alert, Button, Card, Drawer, Input, Message, Modal, Select, Upload } from '@arco-design/web-react'
-import { IconImport, IconRefresh, IconUpload } from '@arco-design/web-react/icon'
+import { IconImport, IconUpload } from '@arco-design/web-react/icon'
 import Papa from 'papaparse'
-import { useNavigate } from 'react-router-dom'
 import { systemService } from '@/services'
-import { useList, useAction, client } from '@/hooks/data'
-import { useMe, useSession } from '@/stores/session'
+import { useList, useAction } from '@/hooks/data'
+import { useMe } from '@/stores/session'
 import { PageTitle, DataTable, col, Status, Info } from '@/components/common/Views'
 import { Command } from '@/components/forms/Command'
-import { mockEnabled } from '@/app/config'
 import { fmt } from '@/utils/period'
-import { importColumns as legacyColumns, phase2ImportColumns, type Batch } from '@/contracts/operations'
+import { phase2ImportColumns, type Batch } from '@/contracts/operations'
 import { label, options } from '@/utils/labels'
 const sources = options('REPORT', 'CONSULT', 'APPOINTMENT', 'LEDGER')
-const importColumns = mockEnabled ? legacyColumns : phase2ImportColumns
+const importColumns = phase2ImportColumns
 const header = (source: Batch['source']) => importColumns[source].join(',')
 function instruction(source: Batch['source']) {
   const prefix = '按档案编号 number 及当前主管权限匹配。'
@@ -97,16 +95,7 @@ function Importer({ close }: { close: () => void }) {
             <Button icon={<IconUpload />}>选择 CSV 文件</Button>
           </Upload>
         </div>
-        <Alert
-          content={
-            !mockEnabled
-              ? instruction(source)
-              : '按档案编号 number 匹配。日期格式 YYYY-MM-DD。' +
-                (source === 'LEDGER' || source === 'APPOINTMENT'
-                  ? '需要有效轮次编号 roundId。台账导入仅登记任务，覆盖范围须另行核实。'
-                  : '独立报告可留空 roundId。signedAt 可空，填写时需含时区。会诊意见仅在 confirmed 为 true 时标记正式确认。')
-          }
-        />
+        <Alert content={instruction(source)} />
         <p className="muted">可粘贴 CSV 数据，保留表头。每批最多 500 行。</p>
         <Input.TextArea value={csv} onChange={setCSV} autoSize={{ minRows: 6, maxRows: 14 }} />
         {action.error && <Alert type="error" content={action.error} />}
@@ -115,38 +104,15 @@ function Importer({ close }: { close: () => void }) {
   )
 }
 export function DataManagement() {
-  const list = useList('imports', systemService.listBatches),
-    navigate = useNavigate()
+  const list = useList('imports', systemService.listBatches)
   const [open, setOpen] = useState(false),
     [id, setId] = useState('')
   const me = useMe()
-  const mayImport = mockEnabled || (me.role === 'DOCTOR' && me.permissions.includes('report.medicalReview'))
+  const mayImport = me.role === 'DOCTOR' && me.permissions.includes('report.medicalReview')
   const batch = list.items.find((x) => x.id === id)
   return (
     <div className="stack">
       <PageTitle title="数据管理" sub="导入批次与覆盖范围">
-        {mockEnabled && (
-          <Command
-            label="重置演示数据"
-            icon={<IconRefresh />}
-            status="danger"
-            title="重置本地演示库"
-            okText="确认重置"
-            fields={[{ key: 'confirm', label: '输入 RESET 确认' }]}
-            submit={(v) =>
-              v.confirm === 'RESET'
-                ? systemService.reset({ confirm: 'RESET' })
-                : Promise.reject(new Error('请输入 RESET'))
-            }
-            done={() => {
-              useSession.getState().clear()
-              client.clear()
-              navigate('/login', { replace: true })
-            }}
-          >
-            此操作会清除本浏览器内新建的账号、病例、附件及业务记录并恢复初始状态。
-          </Command>
-        )}
         {mayImport && (
           <Button type="primary" onClick={() => setOpen(true)} icon={<IconImport />}>
             导入数据

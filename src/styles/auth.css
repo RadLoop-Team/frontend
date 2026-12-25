@@ -187,53 +187,6 @@
 .privacy svg {
   font-size: 15px;
 }
-.demo-panel {
-  margin-top: 30px;
-  border-top: 1px solid var(--border);
-  padding-top: 19px;
-}
-.demo-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
-}
-.demo-trigger:hover {
-  color: var(--brand);
-}
-.demo-trigger .arco-icon {
-  font-size: 16px;
-}
-.demo-accounts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 16px;
-}
-.demo-accounts button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #dce9e7;
-  background: #f6fbfa;
-  color: var(--brand);
-  padding: 8px 10px;
-  border-radius: 5px;
-  text-align: left;
-  gap: 6px;
-}
-.demo-accounts button:hover {
-  border-color: var(--brand);
-}
-.demo-accounts button span {
-  font-size: 12px;
-  color: var(--muted);
-}
 .auth-box .arco-alert {
   margin-bottom: 16px;
 }
@@ -278,11 +231,6 @@
   }
   .auth-box .hint {
     margin-bottom: 22px;
-  }
-  .demo-accounts button {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
   }
 }
 @media (max-height: 760px) and (min-width: 881px) {

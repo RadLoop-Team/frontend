@@ -1,5 +1,4 @@
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { mockEnabled } from '@/app/config'
 import { reportPlanPath } from '@/router/navigation'
 import { currentPlanSource } from '@/utils/evidence'
 import { Alert, Card, Tag, Timeline } from '@arco-design/web-react'
@@ -110,11 +109,9 @@ function ReportPage({ report: d }: { report: ReportWithReview }) {
   return (
     <div className="stack">
       <PageTitle title={d.code + ' · ' + label(d.kind)} back={back} sub={d.patient.name}>
-        {!mockEnabled &&
-          doctor &&
-          me.permissions.includes('followup.plan') &&
-          currentPlanSource(d) &&
-          !changed && <Link to={reportPlanPath(d.id, d.current.id)}>人工制定计划</Link>}
+        {doctor && me.permissions.includes('followup.plan') && currentPlanSource(d) && !changed && (
+          <Link to={reportPlanPath(d.id, d.current.id)}>人工制定计划</Link>
+        )}
         {doctor && !changed && d.status !== 'STALE' && me.permissions.includes('report.medicalReview') && (
           <Command
             label="更正报告"

@@ -1,4 +1,3 @@
-import { mockEnabled } from '@/app/config'
 import { useQuery, QueryClient, QueryCache, type QueryKey } from '@tanstack/react-query'
 import { Message } from '@arco-design/web-react'
 import { useEffect, useRef, useState } from 'react'
@@ -21,7 +20,6 @@ let dispatching: string | undefined
 export const client = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
-      if (mockEnabled) return
       const denial = normalizeError(error)
       if (denial.status !== 403) return
       const key = query.meta?.denialKey
@@ -47,18 +45,15 @@ export const client = new QueryClient({
 })
 useSession.subscribe((state, previous) => {
   if (state.token !== previous.token || state.accessRevision !== previous.accessRevision) client.clear()
-  if (!mockEnabled && previous.token && !state.token && state.expired)
-    changes?.postMessage(crypto.randomUUID())
+  if (previous.token && !state.token && state.expired) changes?.postMessage(crypto.randomUUID())
 })
 async function revalidate(event?: string) {
   // Invalidation alone reuses an unfinished first fetch with no cached data.
   // A pre-withdrawal response must not populate a newly opened detail page.
-  if (!mockEnabled) {
-    await client.cancelQueries({
-      fetchStatus: 'fetching',
-      predicate: (query) => query.state.data === undefined,
-    })
-  }
+  await client.cancelQueries({
+    fetchStatus: 'fetching',
+    predicate: (query) => query.state.data === undefined,
+  })
   // invalidateQueries starts active reads synchronously. Independent polling,
   // focus changes, and subsequent commands each require a fresh authorization.
   dispatching = event
@@ -112,13 +107,10 @@ export function useData<T>(
   // share the refusal across the reset, never the data or different parameters.
   const key = typeof view === 'string' ? view : view[0]
   const denialKey =
-    !mockEnabled && (typeof args === 'string' || Array.isArray(args))
-      ? ['denied', entry, key, args]
-      : undefined
+    typeof args === 'string' || Array.isArray(args) ? ['denied', entry, key, args] : undefined
   // Recheck every visible clinical projection. File bytes follow the parent record's
   // authorization and are released when its list changes or the preview unmounts.
-  const live =
-    !mockEnabled && !['attachment', 'demo', 'settings', 'policies', 'department-options'].includes(key)
+  const live = !['attachment', 'settings', 'policies', 'department-options'].includes(key)
   return useQuery({
     queryKey: [token, accessRevision, view, args],
     meta: { denialKey },
@@ -131,9 +123,8 @@ export function useData<T>(
     },
     // Keep the denial visible and allow explicit refetch. Polling, focus and
     // broadcasts must not keep retrying a resource this session can no longer read.
-    enabled: (query) =>
-      enabled && (mockEnabled || !query.state.error || normalizeError(query.state.error).status !== 403),
-    gcTime: mockEnabled ? undefined : 0,
+    enabled: (query) => enabled && (!query.state.error || normalizeError(query.state.error).status !== 403),
+    gcTime: 0,
     // A just-submitted report often finishes during the first few visits
     // to the worklist. Limit faster polling to this visible query's first 30 s.
     refetchInterval:

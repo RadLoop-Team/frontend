@@ -10,7 +10,6 @@ export const authService = {
   switchRole: call('switchRole'),
   sendCode: call('sendCode'),
   register: call('registerPatient'),
-  getDemo: call('demo'),
 }
 export const userService = {
   list: call('users'),

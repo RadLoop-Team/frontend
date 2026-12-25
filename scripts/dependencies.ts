@@ -13,10 +13,7 @@ export function forbiddenImport(importer: string, specifier: string): string | n
   const target = localModule(importer, specifier)
   const service = importer.startsWith('src/services/')
   const infrastructure = importer.startsWith('src/api/') || importer === 'src/main.tsx'
-  if (
-    /(^|\/)(mocks|fixtures|repositories|msw|idb)(\/|\.|$)/.test(target) &&
-    !(importer === 'src/main.tsx' && specifier === './mocks/browser')
-  )
+  if (/(^|\/)(mocks|fixtures|repositories|msw|idb)(\/|\.|$)/.test(target))
     return '引用了模拟实现 ' + specifier
   if (
     !infrastructure &&

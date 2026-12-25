@@ -1,5 +1,4 @@
 import { arrangementService, feedbackService } from '@/services'
-import { mockEnabled } from '@/app/config'
 import { useState } from 'react'
 import { useCan } from '@/stores/session'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -113,9 +112,7 @@ function Progress({ r }: { r: RoundDetail }) {
   const ap = appointmentForDisplay(r)
   const receipt = r.published
       ? { receivedAt: r.published.receivedAt, status: r.published.receivedAt ? 'ACKNOWLEDGED' : 'PENDING' }
-      : mockEnabled
-        ? r.receipt
-        : null,
+      : null,
     doc = currentMaterials(r.reports)[0],
     received = receiptLabel(r)
   const steps: [string, string | undefined | null][] = [

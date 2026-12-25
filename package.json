@@ -14,7 +14,7 @@
     "contract": "tsx scripts/openapi.ts",
     "check": "tsx scripts/check.ts",
     "test": "vitest run",
-    "test:contract": "vitest run --mode contract",
+    "test:contract": "vitest run tests/unit/openapi.test.ts",
     "e2e": "playwright test",
     "test:production": "tsx scripts/production-smoke.ts",
     "format": "prettier --write src scripts tests"
@@ -26,8 +26,6 @@
     "axios": "^1.13.0",
     "dayjs": "^1.11.0",
     "echarts": "^6.0.0",
-    "idb": "^8.0.0",
-    "msw": "^2.12.0",
     "papaparse": "^5.7.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -43,19 +41,11 @@
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^5.1.0",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
-    "fake-indexeddb": "^6.2.0",
     "prettier": "^3.6.2",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
     "vite": "^7.2.0",
     "vitest": "^4.0.0",
     "yaml": "^2.8.0"
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }

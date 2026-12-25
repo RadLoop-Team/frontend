@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Upload } from '@arco-design/web-react'
 import { IconUpload } from '@arco-design/web-react/icon'
-import { mockEnabled } from '@/app/config'
 import { ApiError } from '@/api/errors'
 import { fingerprint } from '@/api/idempotency'
 import type { FileRecord } from '@/contracts/clinical'
@@ -28,10 +27,7 @@ export function useFiles(locked: boolean, initial: FileRecord[] = []) {
     if (busy || selecting.current) return
     if (!file.size || file.size > 20 * 1024 ** 2) return setError('文件为空或超过 20 MB 限制')
     if (files.length >= 10) return setError('最多选择 10 份附件')
-    if (
-      !(file.type === 'text/plain' && /\.txt$/i.test(file.name)) &&
-      !(mockEnabled && ['image/png', 'image/jpeg', 'application/pdf'].includes(file.type))
-    )
+    if (!(file.type === 'text/plain' && /\.txt$/i.test(file.name)))
       return setError('文件类型不支持，请重新选择')
     selecting.current = true
     setReading(true)
@@ -96,7 +92,7 @@ export function useFiles(locked: boolean, initial: FileRecord[] = []) {
       <Upload
         showUploadList={false}
         fileList={[]}
-        accept={mockEnabled ? '.pdf,.png,.jpg,.jpeg,.txt' : '.txt'}
+        accept=".txt"
         disabled={busy}
         beforeUpload={(f) => {
           void add(f)
@@ -108,7 +104,7 @@ export function useFiles(locked: boolean, initial: FileRecord[] = []) {
         </Button>
       </Upload>
       <div className="small soft">
-        {mockEnabled ? '支持 PDF、JPG、PNG、TXT' : '仅接受虚构 UTF-8 TXT 资料'}，点击文件名预览。
+        仅接受虚构 UTF-8 TXT 资料，点击文件名预览。
         {files.some((f) => f.stagedId)
           ? '已有附件上传到服务器。保留已暂存件，在原表单重试会复用成功件，仅上传其余文件。移除只取消本次选择，刷新后需重选。'
           : '新选文件在保存或提交时上传，离开本页后需重新选择。'}

@@ -16,8 +16,6 @@ import { Command, commentField, reasonField } from '@/components/forms/Command'
 import { findingOptions, options, label } from '@/utils/labels'
 import { fmt, periodText } from '@/utils/period'
 import type { FindingView, JobInput, FindingDetail } from '@/contracts/audit'
-import { mockEnabled } from '@/app/config'
-
 export function Findings({ patientId }: { patientId?: string }) {
   const state = useList(
     'findings',
@@ -70,7 +68,7 @@ export function Findings({ patientId }: { patientId?: string }) {
 export function Audit() {
   const [params] = useSearchParams()
   const outcome = params.get('reportResult')
-  if (!mockEnabled && isReportOutcome(outcome)) {
+  if (isReportOutcome(outcome)) {
     return (
       <div className="stack">
         <PageTitle title="AI 智能核查中心" sub="推理任务队列" />
@@ -120,10 +118,7 @@ function AuditCenter() {
   }
   return (
     <div className="stack">
-      <PageTitle
-        title="AI 智能核查中心"
-        sub={mockEnabled ? '模拟推理 · 医生复核后生效' : '医生复核后生效'}
-      />
+      <PageTitle title="AI 智能核查中心" sub="医生复核后生效" />
       <Card>
         <div className="audit-form">
           <div className="audit-field">
@@ -203,10 +198,7 @@ function AuditCenter() {
         {(d) => (
           <Metrics
             ai
-            items={(mockEnabled
-              ? ['负责患者', '待核查文档', '待核实异常', '失败或数据缺失']
-              : ['负责患者', '排队或执行中', '待审核事项', '资料待核实', '技术失败']
-            ).map((label, i) => ({
+            items={['负责患者', '排队或执行中', '待审核事项', '资料待核实', '技术失败'].map((label, i) => ({
               label,
               value: [d.patients, d.pendingDocs, d.pendingFindings, d.gaps, d.failures ?? 0][i],
               unit: '',
@@ -274,7 +266,7 @@ function Disposition({ f }: { f: FindingDetail }) {
         />
       )}
       {allowed &&
-        (f.kind === 'MISSING' || (!mockEnabled && f.kind === 'DATA_GAP' && !r)) &&
+        (f.kind === 'MISSING' || (f.kind === 'DATA_GAP' && !r)) &&
         (!r ? (
           me.permissions.includes('followup.plan') && (
             <Link to={'/doctor/followups/new?findingId=' + f.id}>制定随访计划</Link>
@@ -463,9 +455,7 @@ export function FindingPage() {
                                 MATERIAL: '材料信息',
                               }[fact.kind]
                             }{' '}
-                            {mockEnabled
-                              ? '· 置信度 ' + Math.round((fact.confidence ?? 0) * 100) + '%'
-                              : '· 待医生核实'}
+                            · 待医生核实
                           </span>
                           {fact.target && (
                             <p>

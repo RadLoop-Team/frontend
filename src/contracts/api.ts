@@ -17,7 +17,6 @@ import {
   result,
   page,
   date,
-  time,
   period,
   type Role,
 } from './base'
@@ -25,7 +24,6 @@ import {
   loginResponse,
   loginInput,
   employeeInput,
-  demoInfo,
   me,
   user,
   policy,
@@ -191,22 +189,6 @@ const loginRoutes = {
     loginResponse,
     '患者注册',
   ),
-  demo: get('/auth/demo', 'public', demoInfo, '演示凭据（仅模拟模式）'),
-  samples: get(
-    '/demo/samples',
-    'patient.self',
-    z.array(
-      z.strictObject({
-        kind: z.enum(['RECHECK', 'SUPPLEMENT']),
-        code: name,
-        date,
-        signedAt: time,
-        hospital: name,
-        content: text,
-      }),
-    ),
-    '演示复查样本',
-  ),
   me: get('/auth/me', 'session', me, '当前授权身份'),
   logout: spec('POST', '/auth/logout', 'session', empty, result, '注销会话'),
   switchRole: spec(
@@ -323,14 +305,6 @@ const managementRoutes = {
   imports: list('/imports', 'admin.import', batch, '导入批次'),
   import: post('/imports', 'admin.import', importInput, '导入数据'),
   retryImport: post('/imports/{id}/retry', 'admin.import', expected, '重试失败数据'),
-  reset: spec(
-    'POST',
-    '/system/reset-demo',
-    'admin.import',
-    z.strictObject({ confirm: z.literal('RESET') }),
-    result,
-    '重置本地演示数据',
-  ),
 }
 const recordsRoutes = {
   patients: list('/patients', 'patient.read', patient, '授权患者列表'),

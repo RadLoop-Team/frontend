@@ -1,6 +1,5 @@
 import { SubmissionNote } from './FeedbackReview'
 import { currentMaterials } from '@/utils/materials'
-import { mockEnabled } from '@/app/config'
 import { TargetVerification } from './TargetVerification'
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -35,8 +34,7 @@ function BookingHint({ round: r }: { round: RegistrationRound }) {
     'round',
     () => followupPlanService.getById(r.id, { includeBookingChoices: '1' }),
     [r.id, 'bookingChoices'],
-    !mockEnabled &&
-      readable &&
+    readable &&
       me.permissions.includes('followup.plan') &&
       me.permissions.includes('followup.read') &&
       !selected &&
@@ -102,7 +100,7 @@ export function Register({
           findingVersion: f?.version,
         })
       }
-      success={mockEnabled ? '已登记执行任务' : '已登记任务，尚未发布。请分派护士并核对公开安排。'}
+      success="已登记任务，尚未发布。请分派护士并核对公开安排。"
       done={() => navigate('/doctor/followups/' + r.id)}
     >
       <Info
@@ -111,9 +109,7 @@ export function Register({
           ['复查对象', r.target.label + ' · ' + r.target.identifier],
           ['有效计划', periodText(r.plan.period) + ' · ' + r.plan.exam],
           ['既有预约', <BookingHint round={r} />],
-          ...(!mockEnabled
-            ? [['登记后', '由科室值守，需另行分派护士和发布给患者'] as [string, string]]
-            : []),
+          ['登记后', '由科室值守，需另行分派护士和发布给患者'],
         ]}
       />
     </Command>
@@ -126,7 +122,6 @@ export function Assign({ r, compact }: { r: RoundView; compact?: boolean }) {
   const nurses = useData('nurses', () => userService.staffOptions('NURSE'), null, can && !!t && !t.ownerId)
   if (!can || !t || t.ownerId || r.status !== 'OPEN') return null
   if (
-    !mockEnabled &&
     (t.assignedId || t.requiresCoordination) &&
     (!me.permissions.includes('patient.transfer') ||
       !me.managedDepartments.includes(r.patient.departmentId))
@@ -158,7 +153,7 @@ export function Amend({ r }: { r: RoundView }) {
     'amend-sources',
     () => documentService.forPatient(r.patientId),
     r.patientId,
-    open && !mockEnabled && canRead,
+    open && canRead,
   )
   const [form] = Form.useForm()
   if (!allowed || r.status !== 'OPEN' || r.plan.status !== 'ACTIVE') return null
@@ -180,7 +175,7 @@ export function Amend({ r }: { r: RoundView }) {
         confirmLoading={action.busy}
         onOk={() => form.submit()}
       >
-        {!mockEnabled && snapshot.published && (
+        {snapshot.published && (
           <Alert
             className="mb"
             type="warning"
@@ -216,7 +211,7 @@ export function Amend({ r }: { r: RoundView }) {
           <Form.Item field="requirements" label="医疗要求（发布后患者可见）" rules={[{ required: true }]}>
             <Input.TextArea />
           </Form.Item>
-          {!mockEnabled && canRead && (
+          {canRead && (
             <Form.Item field="sourceVersionId" label="新的依据版本">
               <Select
                 placeholder="保留原依据，原件更正时请重新选择"
@@ -259,7 +254,7 @@ export function Supplement({ r, reports, f }: { r: RoundView; reports: ReportVie
       value: d.current.id,
       label: d.code + ' · V' + d.current.version + ' · ' + d.examDate,
     }))
-  if (f && !options.length && !mockEnabled) return null
+  if (f && !options.length) return null
   return (
     <Command
       label="要求补证"
@@ -301,17 +296,7 @@ export function EvidenceReview({ r }: { r: RoundDetail }) {
     versions.length > 0 &&
     versions.length === materials.length &&
     versions.every((id) => selected.includes(id))
-  const human = mockEnabled
-    ? r.reviews.some(
-        (x) =>
-          x.decision === 'CONFIRM_TARGET' &&
-          x.doctorId === me.id &&
-          versions.length > 0 &&
-          versions.length === materials.length &&
-          versions.length === x.evidenceIds.length &&
-          versions.every((id) => x.evidenceIds.includes(id)),
-      )
-    : r.verification?.current
+  const human = r.verification?.current
   if (r.task?.status !== 'PENDING_REVIEW' || me.role !== 'DOCTOR') return null
   return (
     <Card title="本轮医疗审核" extra={<Status value={r.task.status}>待医生审核</Status>}>
@@ -337,35 +322,19 @@ export function EvidenceReview({ r }: { r: RoundDetail }) {
         {r.verification && !human && (
           <Alert type="warning" content="原核实记录不再适用，请重新核对当前目标、台账和材料版本。" />
         )}
-        {!mockEnabled && checked && !human && (
+        {checked && !human && (
           <p className="muted">请先人工核实目标和评价原句。若报告未评价原目标，请要求补证。</p>
         )}
         <div className="actions">
           <Supplement r={r} reports={r.reports} />
-          {me.permissions.includes('report.medicalReview') &&
-            (!mockEnabled ? (
-              <TargetVerification r={r} docs={materials} disabled={!checked} />
-            ) : (
-              <Command
-                label="人工核实目标"
-                disabled={!checked}
-                fields={[commentField('目标关联依据')]}
-                submit={(v) =>
-                  reviewService.confirmTarget(r.id, {
-                    expectedVersion: r.version,
-                    evidenceIds: versions,
-                    comment: v.comment,
-                  })
-                }
-              >
-                请记录原目标与所选报告的人工核实依据，确认内容会保留在审核记录中。
-              </Command>
-            ))}
+          {me.permissions.includes('report.medicalReview') && (
+            <TargetVerification r={r} docs={materials} disabled={!checked} />
+          )}
           {me.permissions.includes('followup.complete') && (
             <Command
               label="确认本轮完成"
               type="primary"
-              disabled={!checked || (!mockEnabled && !human) || !!r.disputes?.length}
+              disabled={!checked || !human || !!r.disputes?.length}
               title="完成审核并发布结果"
               fields={[commentField('审核结论（患者可见）')]}
               okText="确认完成并发布"
@@ -445,9 +414,7 @@ export function NextReview({
               comment,
               expectedVersion: edit.version,
               registration:
-                !mockEnabled && completed && edit.roundVersion
-                  ? { roundVersion: edit.roundVersion }
-                  : undefined,
+                completed && edit.roundVersion ? { roundVersion: edit.roundVersion } : undefined,
             }),
       '下一轮建议已更新',
       () => setEdit(undefined),
@@ -464,11 +431,7 @@ export function NextReview({
       <p className="pre">{rec.description}</p>
       {rec.status === 'PENDING_REVIEW' && canReview && (
         <>
-          {!completed && (
-            <p className="small muted">
-              {mockEnabled ? '完成本轮后可确认下一轮计划。' : '可提前审核。本轮完成后再登记下一轮任务。'}
-            </p>
-          )}
+          {!completed && <p className="small muted">可提前审核。本轮完成后再登记下一轮任务。</p>}
           <div className="actions mt">
             {f && me.permissions.includes('audit.review') && (
               <Button onClick={() => open('correct')}>更正建议</Button>
@@ -486,14 +449,14 @@ export function NextReview({
               }
             />
             {canPlan && (
-              <Button type="primary" disabled={mockEnabled && !completed} onClick={() => open('approve')}>
+              <Button type="primary" onClick={() => open('approve')}>
                 审核下一轮
               </Button>
             )}
           </div>
         </>
       )}
-      {!mockEnabled && canPlan && rec.status === 'CONFIRMED' && !rec.nextRoundId && completed && (
+      {canPlan && rec.status === 'CONFIRMED' && !rec.nextRoundId && completed && (
         <Button onClick={() => open('approve')}>登记已审核下一轮</Button>
       )}
       {rec.nextRoundId && <Link to={'/doctor/followups/' + rec.nextRoundId}>查看新一轮随访</Link>}

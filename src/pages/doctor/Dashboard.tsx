@@ -12,7 +12,6 @@ import { Chart } from '@/components/charts/Charts'
 import { PageTitle, More, DataTable, col, Status } from '@/components/common/Views'
 import { options, reportProgress } from '@/utils/labels'
 import { fmt } from '@/utils/period'
-import { mockEnabled } from '@/app/config'
 import type { HttpOutput, ReportCheck } from '@/contracts/phase2'
 export function DoctorHome() {
   const me = useMe(),
@@ -131,9 +130,7 @@ function ReportProgress({ checks }: { checks: ReportCheck[] }) {
   )
 }
 export function Todos() {
-  const state = useList('todos', (q) =>
-    dashboardService.todos(mockEnabled ? q : { ...q, includeReportChecks: '1' }),
-  )
+  const state = useList('todos', (q) => dashboardService.todos({ ...q, includeReportChecks: '1' }))
   const data: HttpOutput<'todos'> | undefined = state.result.data
   const checks = data?.reportChecks ?? []
   return (

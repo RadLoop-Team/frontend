@@ -1,79 +1,25 @@
 import { useState } from 'react'
 import { Alert, Button, Form, Input, Modal } from '@arco-design/web-react'
-import {
-  IconApps,
-  IconDown,
-  IconIdcard,
-  IconLock,
-  IconMobile,
-  IconSafe,
-  IconUp,
-  IconUser,
-} from '@arco-design/web-react/icon'
+import { IconIdcard, IconLock, IconMobile, IconSafe, IconUser } from '@arco-design/web-react/icon'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import AuthLayout from '@/layouts/AuthLayout'
 import { authService } from '@/services'
-import { mockEnabled } from '@/app/config'
 import { normalizeError } from '@/api/errors'
-import { client, useCountdown, useData } from '@/hooks/data'
+import { client, useCountdown } from '@/hooks/data'
 import { useSession } from '@/stores/session'
-import { roleNames, type Role } from '@/contracts/base'
 import type { Login as LoginBody } from '@/contracts/access'
-import { Async } from '@/pages/exception/Exception'
 type Fields = { name: string; phone: string; account: string; password: string; code: string }
 export function privacy() {
   Modal.info({
     title: '隐私说明',
     content: (
       <div className="pre">
-        影迹使用账号身份与医院档案绑定信息限制访问范围。请在本人设备上使用，离开时主动退出登录。
-        {mockEnabled &&
-          '当前是本地模拟环境，业务数据、测试凭据与附件保存在此浏览器中，仅供虚构案例演示。请勿输入真实个人信息或上传真实医疗资料。'}
-        如需帮助，请联系医院信息管理部门。
+        影迹使用账号身份与医院档案绑定信息限制访问范围。请在本人设备上使用，离开时主动退出登录。如需帮助，请联系医院信息管理部门。
       </div>
     ),
     okText: '我知道了',
   })
-}
-function Demo({
-  login,
-  busy,
-}: {
-  login: (account: string, password: string, role: Role) => void
-  busy: boolean
-}) {
-  const [show, setShow] = useState(false)
-  const demo = useData('demo', () => authService.getDemo(), null, show)
-  return (
-    <section className="demo-panel">
-      <button type="button" aria-expanded={show} className="demo-trigger" onClick={() => setShow(!show)}>
-        <IconApps />
-        演示体验 {show ? <IconUp /> : <IconDown />}
-      </button>
-      {show && (
-        <Async query={demo}>
-          {(d) => (
-            <>
-              <div className="demo-accounts">
-                {d.accounts.map((a) => (
-                  <button
-                    key={a.account}
-                    disabled={busy}
-                    onClick={() => login(a.account, a.password, a.role)}
-                  >
-                    {a.label}
-                    <span>{a.role === 'PATIENT' ? roleNames[a.role] : a.account}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="small soft mt">仅限虚构信息 · 点击身份后通过模拟认证登录</p>
-            </>
-          )}
-        </Async>
-      )}
-    </section>
-  )
 }
 export default function Login() {
   const navigate = useNavigate(),
@@ -120,13 +66,9 @@ export default function Login() {
     <AuthLayout>
       <h2>{register ? '患者注册' : '欢迎登录'}</h2>
       <p className="hint">
-        {mockEnabled
-          ? register
-            ? '验证手机号后，绑定医院签发的患者档案。'
-            : '登录影迹 RadLoop 医疗影像随访管理系统'
-          : register
-            ? '仅限虚构资料，核验后可绑定医生签发的档案。'
-            : '仅限虚构资料，请勿输入真实账号或个人信息。'}
+        {register
+          ? '仅限虚构资料，核验后可绑定医生签发的档案。'
+          : '仅限虚构资料，请勿输入真实账号或个人信息。'}
       </p>
       {!register && (
         <div className="auth-tabs">
@@ -184,13 +126,7 @@ export default function Login() {
               label="短信验证码"
               field="code"
               rules={[{ required: true, match: /^\d{6}$/, message: '请输入 6 位验证码' }]}
-              extra={
-                demoCode ? (
-                  <span className="teal">
-                    {mockEnabled ? '演示验证码' : '隔离核验码'}　{demoCode}
-                  </span>
-                ) : undefined
-              }
+              extra={demoCode ? <span className="teal">隔离核验码　{demoCode}</span> : undefined}
             >
               <Input
                 prefix={<IconSafe />}
@@ -266,31 +202,6 @@ export default function Login() {
           《隐私说明》
         </button>
       </div>
-      {mockEnabled && !register && (
-        <Demo
-          busy={submit.isPending}
-          login={(account, password, role) =>
-            submit.mutate({ method: 'PASSWORD', account, password, role })
-          }
-        />
-      )}
-      {mockEnabled && register && <DemoHint />}
     </AuthLayout>
   )
-}
-export function DemoHint() {
-  const demo = useData('demo', () => authService.getDemo())
-  const d = demo.data
-  return d ? (
-    <Alert
-      className="mt"
-      content={
-        '演示档案 · ' +
-        [d.binding.name, d.binding.number, d.binding.code].join(' / ') +
-        '。注册可用 ' +
-        d.newPhone +
-        ' 或其他未注册的虚构号码。'
-      }
-    />
-  ) : null
 }
